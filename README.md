@@ -49,8 +49,6 @@ has no category column.
 
 ![Scorecard: Gemini 2/5 vs Claude 2/5](charts/scorecard.png)
 
-![Why answers missed](charts/failure_causes.png)
-
 ## Key findings
 
 1. **It's a tie: both models scored 2/5 (40%).** They got the same two
@@ -60,8 +58,10 @@ has no category column.
    models), an out-of-date list price vs. the pricing page (both models), and a
    2023 press release for a current role (Claude). The sixth was Gemini
    returning two people for a one-person question.
-3. **Both models gave identical wrong answers on headcount and pricing**
-   (~4,500 employees, $800/mo), both figures that change over time.
+3. **When both models gave the same answer (4 questions), 2 of those shared
+   answers were wrong, both repeating the same stale figure.** On headcount
+   both said ~4,500 (10-K: 4,300) and on pricing both said $800/mo (now
+   $890/mo), both figures that change over time.
 4. **Both models got the stable facts right.** Funding valuation and
    co-founders were answered correctly by both.
 
@@ -82,7 +82,7 @@ has no category column.
 - **Not recorded in the sheet:** exact prompts as sent and source links for
   each verified answer.
 
-## Reproduce the charts
+## Reproduce the chart
 
 ```bash
 pip install matplotlib
@@ -90,11 +90,9 @@ python make_charts.py
 ```
 
 `make_charts.py` reads `results.csv` (it never writes to it), derives each
-answer's verdict and failure cause from the "Why it failed" column, and writes:
-
-- `charts/scorecard.png`: one row per question with a ✓ or ✗ per model and a
-  short reason for each miss
-- `charts/failure_causes.png`: missed answers by cause, per model
+answer's verdict and miss reason from the "Why it failed" column, and writes
+`charts/scorecard.png`: one row per question with a ✓ or ✗ per model and a
+short reason for each miss.
 
 The figures in the miss reasons (for example 4,500 vs 4,300) are read from the
 CSV notes. The script stops with an error if its verdicts don't match the
