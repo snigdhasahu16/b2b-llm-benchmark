@@ -1,13 +1,12 @@
-"""Read results.csv and save two charts to charts/.
+"""Read results.csv and save a scorecard chart to charts/.
 
     python make_charts.py
 
-Outputs:
-    charts/scorecard.png       one row per question, a pass/miss mark per model,
-                               and a short reason for each miss
-    charts/failure_causes.png  count of missed answers by cause, per model
+Output:
+    charts/scorecard.png  one row per question, a pass/miss mark per model,
+                          and a short reason for each miss
 
-results.csv is only read, never written. Every number in the charts, including
+results.csv is only read, never written. Every number in the chart, including
 the figures in the miss reasons, is pulled from the CSV text. The script checks
 its per-question verdicts against the sheet's "Model, Accurate, Failed" rows and
 stops with an error if they disagree.
@@ -16,7 +15,6 @@ stops with an error if they disagree.
 import csv
 import re
 import sys
-from collections import Counter
 from pathlib import Path
 
 import matplotlib
@@ -51,13 +49,6 @@ QUESTIONS = [
 ]
 
 STALE_CAUSES = {"press_release", "10k", "pricing", "stale_other"}
-CAUSE_LABELS = {
-    "press_release": "Stale press release",
-    "10k": "Stale headcount (vs. SEC 10-K)",
-    "pricing": "Stale price (vs. pricing page)",
-    "stale_other": "Stale data (other)",
-    "extra_people": "Wrong number of names",
-}
 
 
 def labels_for(question):
@@ -211,50 +202,6 @@ def chart_scorecard(questions):
     return path
 
 
-def chart_failures(questions):
-    counts = {m: Counter(q["cause"][m] for q in questions if q["failed"][m]) for m in MODELS}
-    causes = sorted({c for m in MODELS for c in counts[m]},
-                    key=lambda c: (c not in STALE_CAUSES, -sum(counts[m][c] for m in MODELS)))
-
-    fig, ax = plt.subplots(figsize=(7, 4.2), dpi=200)
-    height = 0.36
-    y = list(range(len(causes)))
-    for i, m in enumerate(MODELS):
-        ys = [yi + (i - 0.5) * (height + 0.02) for yi in y]
-        vals = [counts[m][c] for c in causes]
-        total = sum(counts[m].values())
-        ax.barh(ys, vals, height, color=COLORS[m], label=f"{m} ({total} misses)")
-        for yy, v in zip(ys, vals):
-            ax.text(v + 0.04, yy, str(v), va="center", fontsize=9, color=TEXT)
-    ax.set_yticks(y)
-    ax.set_yticklabels([CAUSE_LABELS[c] for c in causes], fontsize=10)
-    ax.invert_yaxis()
-    top = max(counts[m][c] for m in MODELS for c in causes)
-    ax.set_xlim(0, top + 0.4)
-    ax.set_xticks(range(0, top + 1))
-    ax.set_xlabel("Missed answers", color=TEXT_2)
-    ax.xaxis.grid(True, color=GRID, linewidth=0.8)
-    ax.set_axisbelow(True)
-    for side in ("top", "right", "left"):
-        ax.spines[side].set_visible(False)
-    ax.spines["bottom"].set_color(TEXT_2)
-    ax.tick_params(colors=TEXT_2, labelcolor=TEXT, length=0)
-
-    misses = sum(sum(counts[m].values()) for m in MODELS)
-    stale = sum(counts[m][c] for m in MODELS for c in counts[m] if c in STALE_CAUSES)
-    fig.suptitle("Why answers missed", x=0.02, ha="left", y=0.97,
-                 fontsize=13, fontweight="bold", color=TEXT)
-    fig.text(0.02, 0.885, f"{stale} of {misses} misses were stale data",
-             fontsize=10, color=TEXT_2)
-    fig.legend(*ax.get_legend_handles_labels(), loc="upper right",
-               bbox_to_anchor=(0.98, 0.94), ncol=2, frameon=False, fontsize=10)
-    fig.tight_layout(rect=(0, 0, 1, 0.86))
-    path = OUT_DIR / "failure_causes.png"
-    fig.savefig(path)
-    plt.close(fig)
-    return path
-
-
 def main():
     questions, summary = load()
     if not check_against_sheet(questions, summary):
@@ -266,7 +213,6 @@ def main():
         print(f"[{q['category']}] {verdict}")
     print(headline(questions))
     print("Wrote", chart_scorecard(questions))
-    print("Wrote", chart_failures(questions))
 
 
 if __name__ == "__main__":
