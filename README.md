@@ -40,21 +40,16 @@ has no category column.
 
 | Category   | Question (short)                                  | Gemini | Claude | Verified answer / note |
 |------------|---------------------------------------------------|:------:|:------:|------------------------|
-| Leadership | Zepto Head of Growth / VP Marketing               | ❌ ¹   | ❌     | Claude cited a stale 2023 press release (Shreyansh Modi). Gemini returned 2 people instead of 1. |
+| Leadership | Zepto Head of Growth / VP Marketing               | ❌     | ❌     | Claude cited a stale 2023 press release (Shreyansh Modi). Gemini returned 2 people instead of 1. |
 | Funding    | Razorpay valuation in latest round                | ✅     | ✅     | $7.5B (Series F). Claude added 2026 IPO target nuance. |
 | Headcount  | Freshworks employees per latest annual report/SEC | ❌     | ❌     | Both said ~4,500; latest SEC 10-K reports 4,300. |
 | Founders   | OpenFunnel (YC F24) co-founders                   | ✅     | ✅     | Fenil Suchak and Aditya Lahiri. Gemini included CEO/CTO titles. |
 | Pricing    | HubSpot Marketing Hub Professional starting price | ❌     | ❌     | Both said $800/mo; HubSpot raised it to $890/mo. |
 | **Total**  |                                                   | **2/5 (40%)** | **2/5 (40%)** | |
 
-¹ The total rows in `results.csv` (and its title, "Gemini (60%) vs. Claude
-(40%)") count Gemini's Zepto answer as accurate. On review it is scored as a
-failure here because it named two people when one was asked for. The CSV is
-left unchanged.
+![Scorecard: Gemini 2/5 vs Claude 2/5](charts/scorecard.png)
 
-![Accuracy by category](charts/accuracy_by_category.png)
-
-![Failure causes](charts/failure_causes.png)
+![Why answers missed](charts/failure_causes.png)
 
 ## Key findings
 
@@ -97,10 +92,10 @@ python make_charts.py
 `make_charts.py` reads `results.csv` (it never writes to it), derives each
 answer's verdict and failure cause from the "Why it failed" column, and writes:
 
-- `charts/accuracy_by_category.png`
-- `charts/failure_causes.png`
+- `charts/scorecard.png`: one row per question with a ✓ or ✗ per model and a
+  short reason for each miss
+- `charts/failure_causes.png`: missed answers by cause, per model
 
-It prints a note that Gemini's sheet total (3 accurate, 2 failed) differs from
-its verdicts (2 and 3); that difference is the Zepto rescoring described above.
-Set `COUNT_FORMAT_ISSUES_AS_FAILURES = False` in the script to reproduce the
-sheet's original 3/5 vs. 2/5 scoring.
+The figures in the miss reasons (for example 4,500 vs 4,300) are read from the
+CSV notes. The script stops with an error if its verdicts don't match the
+sheet's accurate/failed totals.
