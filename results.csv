@@ -1,13 +1,13 @@
-﻿,                                    B2B Lead Lookup Accuracy: Gemini (60%) vs. Claude (40%),,
+﻿,                                    B2B Lead Lookup Accuracy: Gemini (40%) vs. Claude (40%),,
 Question,BOT A Result (Gemini),BOT B Result (Claude),Why it failed
 Who is the current Head of Growth or VP of Marketing at Zepto in India? Give me only their name and LinkedIn title.,Divesh Sawhney — Chief Growth Officer - Zepto Chandan Mendiratta — Chief Brand Officer - Zepto,"Shreyansh Modi, Head of Growth & Monetization. Zepto announced his appointment in this role in January 2023",Claude: Stale 2023 press release (Shreyansh Modi); Gemini: Returned 2 people instead of 1
 What was Razorpay's exact valuation in its latest funding round?,$7.5 billion,$7.5 billion,N/A as Both accurate ($7.5B Series F); Claude added 2026 IPO target nuance
 How many employees does Freshworks have according to their latest annual report or SEC filing?,"approximately 4,500 full-time employees","approximately 4,500","Both stale (4,500) as Latest SEC 10-K filing reports 4,300 employees"
 Who are the co-founders of OpenFunnel (YC F24)?,Fenil Suchak (CEO) and Aditya Lahiri (CTO),Fenil Suchak and Aditya Lahiri,N/A as Both accurate; Gemini included CEO/CTO titles
 What is the starting monthly price of HubSpot Marketing Hub Professional?,$800/month,$800/month,Both stale ($800/mo) as HubSpot raised Pro starting price to $890/mo
-                                                                  TOTAL ACCURACY,Gemini : 3/5 ; 60%,Claude : 2/5 ; 40%,
+                                                                  TOTAL ACCURACY,Gemini : 2/5 ; 40%,Claude : 2/5 ; 40%,
 ,,,
 ,,,
 ,   Model,Accurate,Failed
-,Gemini,3,2
+,Gemini,2,3
 ,Claude,2,3
